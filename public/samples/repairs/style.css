@@ -22,7 +22,6 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 28px;background:va
 .brand{font-weight:800;font-size:40px;line-height:1.1}
 .trade{margin-inline-end:auto}
 .phone{font-weight:800;font-size:40px;line-height:1.1;text-decoration:none;white-space:nowrap}
-.phone:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
 .flip{border:0;background:none;padding:8px 0;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}
 
 /* What people say, on the left. What to do about it, on the right. */
@@ -30,7 +29,6 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 28px;background:va
 h1{grid-column:1;font-weight:500;font-size:30px;line-height:1.1;padding:0 var(--edge) 12px}
 .say{grid-column:1;font-weight:800;font-size:clamp(40px,4.75vw,82px);line-height:.98}
 .say button{display:block;width:100%;border:0;background:none;padding:.17em var(--edge) .2em;text-align:start;cursor:pointer;line-height:inherit;text-wrap:balance}
-.say button:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.13em}
 .say button[aria-expanded=true]{background:#fff;text-decoration:none;cursor:default}
 .do{grid-column:2;grid-row:1/-1;background:#fff;margin-top:-6px}
 .do.shut{visibility:hidden}
@@ -50,7 +48,6 @@ h3{font-weight:800;font-size:29px;line-height:1.1;margin-top:22px}
 .job #what{width:100%}
 #else:not([hidden])+p{border-top:0;padding-top:6px}
 .send{display:block;margin-top:20px;background:#000;color:#fff;font-weight:800;font-size:28px;line-height:1.1;text-align:center;text-decoration:none;padding:16px 20px 18px}
-.send:hover{background:#1c1c1c;text-decoration:underline;text-underline-offset:4px}
 .job .after{font-size:20px;line-height:1.25;border:0;padding:10px 0 0}
 
 .when{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 clamp(28px,6vw,96px);align-items:end}
@@ -72,6 +69,11 @@ h3{font-weight:800;font-size:29px;line-height:1.1;margin-top:22px}
 footer{padding:14px var(--edge) 22px;font-size:18px;line-height:1.35}
 .bar{display:none}
 
+@media(hover:hover){
+.phone:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.say button:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.13em}
+.send:hover{background:#1c1c1c;text-decoration:underline;text-underline-offset:4px}
+}
 @media(min-width:861px){.do{position:relative}.ask{min-height:600px}}
 @media(max-width:860px){
 body{font-size:22px}
