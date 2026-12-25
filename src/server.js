@@ -4,16 +4,16 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { config, price } from './config.js';
 import { openStore } from './store.js';
-import { audit as realAudit } from './audit.js';
+import { auditIsolated } from './isolate.js';
 import { normalizeUrl, FetchError } from './fetcher.js';
 import { deliverDue } from './mailer.js';
 import { CHECKS, CHECK_BY_ID } from './checks.js';
 import * as view from './views.js';
 
-const MAX_ACTIVE_SCANS = 6;
+const MAX_ACTIVE_SCANS = 3;
 const SCANS_PER_HOUR = 15;
 
-export function createApp({ store, stripe, audit = realAudit }) {
+export function createApp({ store, stripe, audit = auditIsolated }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy);
