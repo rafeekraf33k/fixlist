@@ -72,7 +72,8 @@ export async function audit(startUrl, { fetcher = safeFetch, userAgent = 'Fixlis
     try {
       const l = new URL(e.attribs.href, url);
       l.hash = '';
-      if (l.host === host && /^https?:$/.test(l.protocol) && l.href !== url && !/logout|signout|delete|remove|add-to-cart|unsubscribe/i.test(l.href)) links.add(l.href);
+      // Cloudflare rewrites email links to /cdn-cgi/ addresses that only work in a browser.
+      if (l.host === host && !l.pathname.startsWith('/cdn-cgi/') && /^https?:$/.test(l.protocol) && l.href !== url && !/logout|signout|delete|remove|add-to-cart|unsubscribe/i.test(l.href)) links.add(l.href);
     } catch { /* unreadable link */ }
   });
   const toTest = [...links].slice(0, MAX_LINKS);

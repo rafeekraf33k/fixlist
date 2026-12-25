@@ -235,7 +235,7 @@ export const CHECKS = [
     run: (c) => {
       const ways = [];
       if (c.$('a[href^="tel:"]').length) ways.push('tap-to-call link');
-      if (c.$('a[href^="mailto:"]').length) ways.push('email link');
+      if (c.$('a[href^="mailto:"],a[href*="/cdn-cgi/l/email-protection"]').length) ways.push('email link');
       if (c.$('a').toArray().some((e) => /contact|get in touch|book|quote|appointment|kontakt|contacto/i.test(c.text(e) + ' ' + (e.attribs.href || '')))) ways.push('contact or booking link');
       if (c.$('form').toArray().some((e) => c.$(e).find('textarea,input[type="email"],input[type="tel"]').length)) ways.push('form');
       return ways.length ? P(`Found: ${ways.join(', ')}.`) : F('No phone link, email link, contact link or enquiry form was found.', '<a href="/contact">Contact us</a>');

@@ -48,3 +48,10 @@ test('private addresses cannot be reached', async () => {
   await assert.rejects(safeFetch('http://localhost/'), FetchError);
   assert.equal(normalizeUrl(' Example.com '), 'https://example.com/');
 });
+
+test('email links hidden by Cloudflare are not called broken', async () => {
+  const body = '<html><body><a href="/cdn-cgi/l/email-protection#ab">[email protected]</a></body></html>';
+  const r = await audit('https://cf.test/', { fetcher: site({ 'https://cf.test/': { body } }) });
+  assert.equal(status(r, 'broken-links'), 'na');
+  assert.equal(status(r, 'easy-contact'), 'pass');
+});
