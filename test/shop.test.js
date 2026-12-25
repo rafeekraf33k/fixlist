@@ -76,7 +76,7 @@ test('scan, pay, deliver once', async () => {
   const link = b.headers.get('location');
   assert.ok(emails[0].text.includes(`http://shop.test${link}`));
   const report = await (await get(link)).text();
-  assert.match(report, /Your full report/);
+  assert.match(report, /Your full fix list/);
   assert.ok(!report.includes('<script>x.jpg'), 'text from the scanned site is escaped');
 });
 
@@ -110,6 +110,38 @@ test('pages, admin lock and bad input', async () => {
   assert.equal((await get('/admin', { authorization: 'Basic ' + btoa('x:pw') })).status, 200);
   assert.equal((await post('/scan', { url: 'http://169.254.169.254/' })).status, 400);
   assert.equal((await post('/scan', {})).status, 400);
+});
+
+test('the homepage and a result: pictures load, photographers are credited, the shutter is as high as the score', async () => {
+  const { load } = await import('cheerio');
+  const css = await (await get('/style.css')).text();
+  for (const f of new Set([...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]))) assert.equal((await get(f)).status, 200, f);
+  const $ = load(await (await get('/')).text());
+  assert.equal($('h1').length, 1);
+  assert.equal($('.row li a').length, 30, 'every check is listed, with its guide');
+  for (const el of $('img,script[src]').toArray()) assert.equal((await get($(el).attr('src'))).status, 200);
+  assert.match($('footer .credits').text(), /CC BY 2\.0/);
+  assert.doesNotThrow(() => JSON.parse($('script[type="application/ld+json"]').text()));
+
+  const scan = (await post('/scan', { url: 'bobs.test' })).headers.get('location');
+  const page = load(await (await get(scan)).text());
+  const score = +page('.big b').text();
+  assert.equal(page('h1').text(), 'bobs.test');
+  assert.equal(page('.shop').attr('style'), `--up:${score / 100}`);
+  for (const p of [$, page]) {
+    const share = new URL(p('meta[property="og:image"]').attr('content'));
+    assert.equal(share.origin, 'http://shop.test');
+    assert.equal((await get(share.pathname)).status, 200, share.pathname);
+  }
+});
+
+test('a wrong address keeps what was typed and says what to do', async () => {
+  const { load } = await import('cheerio');
+  const res = await post('/scan', { url: 'my shop' });
+  const $ = load(await res.text()), input = $('#url');
+  assert.equal(res.status, 400);
+  assert.equal(input.attr('value'), 'my shop');
+  assert.match($(`#${input.attr('aria-describedby')}`).text(), /yourshop\.com/);
 });
 
 test('sample sites are complete: every picture, font and script loads, in both languages', async () => {

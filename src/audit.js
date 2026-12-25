@@ -46,11 +46,11 @@ export async function audit(startUrl, { fetcher = safeFetch, userAgent = 'Fixlis
     if (e instanceof FetchError) throw e;
     // Certificates and refused connections are common on small sites: try http before giving up.
     page = startUrl.startsWith('https:') ? await quiet(startUrl.replace(/^https:/, 'http:'), { timeout: 10_000 }) : null;
-    if (!page) throw new FetchError('We could not reach that site. Check the spelling and try again.');
+    if (!page) throw new FetchError('We couldn’t find that website. Check the spelling and try again.');
   }
   if (page.status < 200 || page.status > 299)
-    throw new FetchError(`The site answered with an error (${page.status}), so we could not check it. Some sites block automated visitors.`);
-  if (!/html/i.test(page.headers['content-type'] || 'text/html')) throw new FetchError('That address is a file, not a web page.');
+    throw new FetchError(`That website answered with an error (${page.status}), so we couldn’t check it. Some websites don’t let automatic visitors in.`);
+  if (!/html/i.test(page.headers['content-type'] || 'text/html')) throw new FetchError('That address is a file, not a web page. Try the address of your front page.');
 
   const $ = cheerio.load(page.body);
   const url = page.url, { origin, hostname, host } = new URL(url);
@@ -73,7 +73,7 @@ export async function audit(startUrl, { fetcher = safeFetch, userAgent = 'Fixlis
   const challenge = /sgcaptcha|cf-chl|challenge-platform\/h\/|cf_chl_opt|_Incapsula_Resource|ddos-guard|aws-waf-token/i.test(page.body) && wordCount < 80;
   const nearlyEmpty = wordCount < 40 && (/noindex/i.test(meta('robots')) || $('meta[http-equiv="refresh" i]').length > 0);
   if (page.status === 202 || challenge || nearlyEmpty)
-    throw new FetchError('The site showed us a security or waiting page instead of its real content, so we could not check it fairly.');
+    throw new FetchError('That website showed us a security page instead of the real one, so we can’t give it a fair score.');
 
   const links = new Set();
   $('a[href]').each((_, e) => {

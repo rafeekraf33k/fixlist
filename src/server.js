@@ -19,6 +19,7 @@ const samplePages = Object.fromEntries(['cafe', 'repairs', 'salon'].map((n) => [
 
 export function createApp({ store, stripe, audit = auditIsolated }) {
   const app = express();
+  const open = config.demo || !!stripe; // whether the list can be bought
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy);
   app.use((req, res, next) => {
@@ -70,7 +71,7 @@ export function createApp({ store, stripe, audit = auditIsolated }) {
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)), { maxAge: '1h' }));
   app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 
-  app.get('/', (req, res) => res.send(view.home()));
+  app.get('/', (req, res) => res.send(view.home({ open })));
   app.get('/health', (req, res) => res.send('ok'));
 
   const hits = new Map();
@@ -85,18 +86,18 @@ export function createApp({ store, stripe, audit = auditIsolated }) {
   let active = 0;
   app.post('/scan', async (req, res) => {
     const value = String(req.body?.url || '').slice(0, 500);
-    const fail = (code, error) => res.status(code).send(view.home({ error, value }));
+    const fail = (code, error) => res.status(code).send(view.home({ error, value, open }));
     let url;
     try { url = normalizeUrl(value); } catch (e) { return fail(400, e.message); }
-    if (!allowed(req.ip)) return fail(429, 'You have run a lot of checks. Please try again in an hour.');
-    if (active >= MAX_ACTIVE_SCANS) return fail(503, 'We are busy right now. Please try again in a minute.');
+    if (!allowed(req.ip)) return fail(429, 'You’ve run a lot of checks. Please try again in an hour.');
+    if (active >= MAX_ACTIVE_SCANS) return fail(503, 'We’re checking a few other websites right now. Please try again in a minute.');
     active++;
     try {
       const result = await audit(url, { userAgent: `FixlistBot/1.0 (+${config.baseUrl})` });
       res.redirect(303, `/scan/${store.addScan(result)}`);
     } catch (e) {
       if (!(e instanceof FetchError)) console.error('Scan failed:', e);
-      fail(422, e instanceof FetchError ? e.message : 'Something went wrong while checking that site. Please try again.');
+      fail(422, e instanceof FetchError ? e.message : 'Something broke while we were checking that website. Please try again.');
     } finally {
       active--;
     }
@@ -105,7 +106,7 @@ export function createApp({ store, stripe, audit = auditIsolated }) {
   app.get('/scan/:id', (req, res, next) => {
     const scan = store.scan(req.params.id);
     if (!scan) return next();
-    res.set('Cache-Control', 'no-store').send(view.scanPage(scan, { canceled: 'canceled' in req.query, open: config.demo || !!stripe }));
+    res.set('Cache-Control', 'no-store').send(view.scanPage(scan, { canceled: 'canceled' in req.query, open }));
   });
 
   app.post('/checkout', async (req, res, next) => {
@@ -115,10 +116,10 @@ export function createApp({ store, stripe, audit = auditIsolated }) {
       const o = store.addOrder({ sessionId: `demo_${scan.id}`, scanId: scan.id, email: null, amount: config.priceCents, currency: config.currency });
       return res.redirect(303, `/report/${o.token}`);
     }
-    if (!stripe) return res.status(503).send(view.message('Payments are not switched on yet', 'Please come back soon.'));
+    if (!stripe) return res.status(503).send(view.message('We can’t take payments yet', 'We’re still setting them up. Please come back soon.'));
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
-      line_items: [{ quantity: 1, price_data: { currency: config.currency, unit_amount: config.priceCents, product_data: { name: `Website report for ${scan.host}`.slice(0, 200) } } }],
+      line_items: [{ quantity: 1, price_data: { currency: config.currency, unit_amount: config.priceCents, product_data: { name: `Fix list for ${scan.host}`.slice(0, 200) } } }],
       metadata: { scan_id: scan.id },
       success_url: `${config.baseUrl}/paid?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${config.baseUrl}/scan/${scan.id}?canceled`,
@@ -155,11 +156,11 @@ export function createApp({ store, stripe, audit = auditIsolated }) {
     res.set('Cache-Control', 'no-store').send(view.admin(store.stats()));
   });
 
-  app.use((req, res) => res.status(404).send(view.message('Page not found', 'This page does not exist, or the free result has expired.')));
+  app.use((req, res) => res.status(404).send(view.message('There’s nothing here', 'This page doesn’t exist, or the free result has expired. Free results are deleted after a while, so you can simply run the check again.')));
   app.use((err, req, res, next) => {
     if (!(err.status < 500)) console.error(err);
     if (res.headersSent) return next(err);
-    res.status(err.status || 500).send(view.message('Something went wrong', 'Please try again in a minute. If you have paid, your report is safe and we will email you the link.'));
+    res.status(err.status || 500).send(view.message('Something broke on our side', 'Please try again in a minute. If you’ve paid, your list is safe and we’ll email you the link.'));
   });
   return app;
 }

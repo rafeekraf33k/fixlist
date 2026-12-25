@@ -21,7 +21,7 @@ function safeLookup(host, opts, cb) {
   dns.lookup(host, { ...opts, all: true }, (err, list) => {
     if (err) return cb(err);
     if (!list.length || list.some((a) => !isPublicIp(a.address)))
-      return cb(new FetchError('That address is not a public website.'));
+      return cb(new FetchError('That is not a public website, so we can’t check it.'));
     if (opts.all) return cb(null, list);
     cb(null, list[0].address, list[0].family);
   });
@@ -29,26 +29,26 @@ function safeLookup(host, opts, cb) {
 
 export function normalizeUrl(input) {
   let s = String(input || '').trim();
-  if (!s || s.length > 500) throw new FetchError('Please enter a website address.');
+  if (!s || s.length > 500) throw new FetchError('Type your website address first.');
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s;
   let u;
   try {
     u = new URL(s);
   } catch {
-    throw new FetchError('That does not look like a website address.');
+    throw new FetchError('That doesn’t look like a website address. It should look something like yourshop.com.');
   }
   assertAllowed(u);
-  if (!u.hostname.includes('.')) throw new FetchError('That does not look like a website address.');
+  if (!u.hostname.includes('.')) throw new FetchError('That doesn’t look like a website address. It should look something like yourshop.com.');
   u.hash = '';
   return u.href;
 }
 
 function assertAllowed(u) {
-  if (!/^https?:$/.test(u.protocol)) throw new FetchError('Only http and https addresses work.');
+  if (!/^https?:$/.test(u.protocol)) throw new FetchError('We can only check addresses that start with http or https.');
   if (u.username || u.password) throw new FetchError('Please remove the login details from the address.');
-  if (u.port) throw new FetchError('Only standard web ports are supported.');
+  if (u.port) throw new FetchError('We can’t check an address with a port number in it.');
   const host = u.hostname.replace(/^\[|\]$/g, '');
-  if (ipaddr.isValid(host) && !isPublicIp(host)) throw new FetchError('That address is not a public website.');
+  if (ipaddr.isValid(host) && !isPublicIp(host)) throw new FetchError('That is not a public website, so we can’t check it.');
 }
 
 function once(url, { method, maxBytes, timeout, userAgent }) {
@@ -63,7 +63,7 @@ function once(url, { method, maxBytes, timeout, userAgent }) {
       agent: false,
       headers: { 'user-agent': userAgent, accept: 'text/html,application/xhtml+xml,*/*;q=0.8', 'accept-encoding': 'gzip, br, deflate' },
     });
-    const timer = setTimeout(() => req.destroy(new FetchError('The site took too long to answer.')), timeout);
+    const timer = setTimeout(() => req.destroy(new FetchError('That website took too long to answer. Try again in a minute.')), timeout);
     const done = (fn, v) => { clearTimeout(timer); fn(v); };
     req.on('error', (e) => done(reject, e));
     req.on('response', (res) => {
@@ -85,13 +85,13 @@ function once(url, { method, maxBytes, timeout, userAgent }) {
       stream.on('data', (c) => {
         size += c.length;
         // Counted after decompression, so a zip bomb stops here too.
-        if (size > maxBytes) return fail(new FetchError('That page is too large to check.'));
+        if (size > maxBytes) return fail(new FetchError('That page is too big for us to check.'));
         chunks.push(c);
       });
       stream.on('end', () => done(resolve, { ...base, body: Buffer.concat(chunks).toString('utf8'), wireBytes }));
       stream.on('error', fail);
       res.on('error', fail);
-      res.on('aborted', () => fail(new FetchError('The site closed the connection early.')));
+      res.on('aborted', () => fail(new FetchError('That website hung up on us. Try again in a minute.')));
     });
     req.end();
   });
@@ -110,5 +110,5 @@ export async function safeFetch(url, opts = {}) {
     }
     return { ...res, hops };
   }
-  throw new FetchError('The site redirects in a loop.');
+  throw new FetchError('That website keeps sending us round in circles, so we can’t check it.');
 }

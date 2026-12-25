@@ -5,7 +5,7 @@
 @font-face{font-family:'Aref Ruqaa';font-weight:700;font-display:swap;src:url(fonts/aref-ruqaa-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Aref Ruqaa';font-weight:700;font-display:swap;src:url(fonts/aref-ruqaa-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 /* Each sample keeps its own colours and lettering here too. */
-.samples .band{padding-block:40px 34px}
+.samples .band{padding-block:40px 34px}.samples .lead{margin-top:12px}.samples .credits{display:none}
 .shops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none}
 .shops li{margin:0;display:grid}
 .shops a{display:flex;flex-direction:column;padding-bottom:30px;text-decoration:none;color:var(--on);background:var(--bg)}
@@ -16,7 +16,7 @@
 .shops a:focus-visible{outline-offset:-6px;outline-color:var(--on)}
 .cafe{--bg:#b2101a;--on:#fff;--type:400 34px Rakkas,serif}
 .repairs{--bg:#74c2ec;--on:#000;--type:800 36px Beiruti,sans-serif}
-.salon{--bg:#d3d9a0;--on:#5c1412;--type:700 36px 'Aref Ruqaa',serif}
+.salon{--bg:#d3d9a0;--on:#5c1412;--type:700 36px 'Aref Ruqaa',serif}.salon b{line-height:1.65}
 .repairs img{object-position:50% 30%}.salon img{object-position:50% 65%}
 @media(max-width:760px){.shops{grid-template-columns:1fr}.shops img{height:62vw}}
 .thanks{margin:0;padding:14px 24px 16px;font-size:15px}

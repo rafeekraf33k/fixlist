@@ -8,10 +8,10 @@ async function send(o) {
     signal: AbortSignal.timeout(15_000),
     headers: { authorization: `Bearer ${config.resendKey}`, 'content-type': 'application/json', 'idempotency-key': `report/${o.token.slice(0, 16)}` },
     body: JSON.stringify({
-      from: config.mailFrom, to: [o.email], subject: `Your website report for ${o.host}`,
+      from: config.mailFrom, to: [o.email], subject: `Your fix list for ${o.host}`,
       ...(config.supportEmail && { reply_to: config.supportEmail }),
-      text: `Your report for ${o.host} is ready. It scored ${o.score} out of 100.\n\nOpen it here: ${link}\n\nKeep this email. The link is private to you, and anyone who has it can read the report.`,
-      html: `<div style="font:16px/1.5 Arial,sans-serif;color:#17181c;max-width:520px"><h1 style="font-size:24px">Your report is ready</h1><p><b>${esc(o.host)}</b> scored <b>${o.score} out of 100</b>.</p><p><a href="${esc(link)}" style="display:inline-block;background:#17181c;color:#fff;padding:14px 22px;text-decoration:none;border-radius:6px">Open my report</a></p><p>Keep this email. The link is private to you, and anyone who has it can read the report.</p></div>`,
+      text: `Your fix list for ${o.host} is ready. It scored ${o.score} out of 100.\n\nOpen it here: ${link}\n\nKeep this email. Anyone who has the link can read the list, so only send it to people who help with your website.`,
+      html: `<div style="font:17px/1.5 Arial,sans-serif;color:#000;max-width:520px"><p style="margin:0;padding:16px 18px;background:#fbbd2e;font-size:24px;font-weight:bold;word-break:break-word">${esc(o.host)}</p><p>Your fix list is ready. Your website scored <b>${o.score} out of 100</b>.</p><p><a href="${esc(link)}" style="display:inline-block;background:#000;color:#fff;padding:15px 24px;text-decoration:none;font-weight:bold">Open the list</a></p><p>Keep this email. Anyone who has the link can read the list, so only send it to people who help with your website.</p></div>`,
     }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`);

@@ -57,7 +57,7 @@ test('email links hidden by Cloudflare are not called broken', async () => {
 });
 
 test('security and waiting pages are refused, not scored', async () => {
-  const refuse = (page) => assert.rejects(audit('https://w.test/', { fetcher: site({ 'https://w.test/': page }) }), /security or waiting page/);
+  const refuse = (page) => assert.rejects(audit('https://w.test/', { fetcher: site({ 'https://w.test/': page }) }), /security page/);
   await refuse({ status: 202, body: '<html><head><meta name="robots" content="noindex"></head><body></body></html>' });
   await refuse({ body: '<html><head><meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/"></head></html>' });
   await refuse({ body: '<html><head><title>Just a moment...</title><script>window._cf_chl_opt={}</script></head><body>Checking</body></html>' });

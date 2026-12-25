@@ -1,6 +1,6 @@
 # Fixlist
 
-A self-running shop that sells website checkups. A visitor enters a web address, sees a free score, and pays once to unlock a full fix list. The report opens straight away and the link is emailed to them.
+A self-running shop that sells website checkups. A visitor types in a web address, sees a free score, and pays once to open the full fix list. The list opens straight away and the link is emailed to them.
 
 ## What runs by itself
 
@@ -42,6 +42,16 @@ Then open http://localhost:3000. Run the tests with `npm test`.
 7. **Switch on.** Repeat steps 3 and 4 with your live Stripe keys, and read `/terms` and `/privacy` to make sure they suit you.
 
 With your own domain, also set `BASE_URL` to it. All settings are listed in `.env.example`.
+
+## How it looks, and why
+
+Your website is a shop, so the pages are one too. The address you type is lettered on the shop's sign. The score is how far its shutter is up, so 76 out of 100 means customers have to duck.
+
+- Words painted on metal are in Stick No Bills. Words on signs and paper are in Archivo. Both are free to use, and their licences are in `public`.
+- The colours in `public/style.css` come from the photos.
+- The photos in `public/img` are real, licensed CC BY 2.0, cropped and edited. Keep the credits at the bottom of the pages, or replace the photos.
+- `share.jpg` and `img/share-0.jpg` to `share-100.jpg` are the pictures WhatsApp shows with a link. A result uses the one nearest its score. They are screenshots of these pages, so make new ones if you change the design.
+- The example on the homepage comes from the real check, so it always matches what a customer gets.
 
 ## Sample websites
 

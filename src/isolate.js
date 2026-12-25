@@ -6,7 +6,7 @@ import { FetchError } from './fetcher.js';
 export function auditIsolated(url, options, { file = new URL('./worker.js', import.meta.url), timeout = 60_000 } = {}) {
   return new Promise((resolve, reject) => {
     const w = new Worker(file, { workerData: { url, options }, resourceLimits: { maxOldGenerationSizeMb: 128 } });
-    const tooHard = () => new FetchError('That page is too complex for us to check.');
+    const tooHard = () => new FetchError('That page is too complicated for us to check.');
     const timer = setTimeout(() => end(reject, tooHard()), timeout);
     const end = (fn, v) => { clearTimeout(timer); fn(v); w.terminate(); };
     w.on('message', (m) => m.result ? end(resolve, m.result) : end(reject, m.forVisitor ? new FetchError(m.error) : new Error(m.error)));

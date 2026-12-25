@@ -10,11 +10,11 @@ const NA = (found) => ({ s: 'na', found });
 const examples = (list, n = 5) => list.slice(0, n).join('\n') + (list.length > n ? `\n…and ${list.length - n} more` : '');
 
 export const CATEGORIES = {
-  search: 'Getting found',
-  trust: 'Trust and security',
-  speed: 'Speed and phones',
-  customers: 'Winning customers',
-  access: 'Usable by everyone',
+  search: 'Easy to find',
+  trust: 'Safe and working',
+  speed: 'Quick on a phone',
+  customers: 'Easy to deal with',
+  access: 'Open to everyone',
 };
 
 export const CHECKS = [
@@ -251,11 +251,11 @@ export const CHECKS = [
   {
     id: 'share-preview', cat: 'customers', weight: 4, effort: 'Quick',
     name: 'Looks good when shared', problem: 'Shared links to your site look bare',
-    why: 'When someone shares your site in WhatsApp, Facebook or LinkedIn, these tags choose the picture and words. Without them people see a plain link or a random image.',
-    how: ['Make a 1200 by 630 pixel picture and upload it.', 'Add the snippet to the head, or fill in "Social image" in your builder.'],
+    why: 'When someone sends your website to a friend on WhatsApp or Facebook, a few hidden settings choose the picture and words that go with it. Without them, the friend sees a plain link or a random picture.',
+    how: ['Make a picture 1200 pixels wide and 630 pixels high, and upload it to your website.', 'In your website builder, look for "Social image" or "Sharing" and choose the picture there.', 'If there is nothing like that, add the og:title, og:description and og:image tags to the head of the page.'],
     run: (c) => {
       const miss = ['og:title', 'og:description', 'og:image'].filter((p) => !c.meta(p));
-      return miss.length ? (miss.length === 3 ? F : W)(`Missing: ${miss.join(', ')}.`, [`<meta property="og:title" content="${attr(c.title || c.brand)}">`, `<meta property="og:description" content="${attr(c.meta('description') || '[One sentence about what you do]')}">`, `<meta property="og:image" content="${attr(c.origin)}/share.jpg">`, `<meta property="og:url" content="${attr(c.url)}">`].join('\n')) : P('Title, description and image are all set.');
+      return miss.length ? (miss.length === 3 ? F : W)(`Shared links have ${miss.map((m) => ({ 'og:title': 'no title', 'og:description': 'no short text', 'og:image': 'no picture' })[m]).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.`, [`<meta property="og:title" content="${attr(c.title || c.brand)}">`, `<meta property="og:description" content="${attr(c.meta('description') || '[One sentence about what you do]')}">`, `<meta property="og:image" content="${attr(c.origin)}/share.jpg">`, `<meta property="og:url" content="${attr(c.url)}">`].join('\n')) : P('The title, short text and picture are all set.');
     },
   },
   {
