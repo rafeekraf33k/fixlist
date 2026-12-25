@@ -7,6 +7,7 @@ Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECR
 const { createApp } = await import('../src/server.js');
 const { openStore } = await import('../src/store.js');
 const { audit } = await import('../src/audit.js');
+const { CHECKS } = await import('../src/checks.js');
 const { deliverDue } = await import('../src/mailer.js');
 
 const listen = (h) => new Promise((r) => { const s = http.createServer(h).listen(0, '127.0.0.1', () => r(s)); });
@@ -118,7 +119,7 @@ test('the homepage and a result: pictures load, photographers are credited, the 
   for (const f of new Set([...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]))) assert.equal((await get(f)).status, 200, f);
   const $ = load(await (await get('/')).text());
   assert.equal($('h1').length, 1);
-  assert.equal($('.row li a').length, 30, 'every check is listed, with its guide');
+  assert.equal($('.row li a').length, CHECKS.length, 'every check is listed, with its guide');
   for (const el of $('img,script[src]').toArray()) assert.equal((await get($(el).attr('src'))).status, 200);
   assert.match($('footer .credits').text(), /CC BY 2\.0/);
   assert.doesNotThrow(() => JSON.parse($('script[type="application/ld+json"]').text()));

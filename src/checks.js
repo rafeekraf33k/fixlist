@@ -1,5 +1,7 @@
 // Every check the product sells. `run` returns { s, found, fix } where s is
 // pass | warn | fail | na. `why` and `how` also power the free /guides pages.
+import { phonesIn, linkedNumber, isWritten, same, differentKinds, pretty } from './phones.js';
+
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const quote = (s, n = 90) => `"${s.length > n ? s.slice(0, n - 1) + '…' : s}"`;
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -7,6 +9,8 @@ const P = (found) => ({ s: 'pass', found });
 const W = (found, fix) => ({ s: 'warn', found, fix });
 const F = (found, fix) => ({ s: 'fail', found, fix });
 const NA = (found) => ({ s: 'na', found });
+// Words that come with website designs and builders. Each one is only ever there because nobody replaced it.
+const FILLER = /lorem ipsum|dolor sit amet|consectetur adipi|just another wordpress (?:site|weblog)|click (?:the )?edit button to change this text|(?:add|enter|insert|put|type|write) your (?:own )?(?:text|content|paragraph|description) here|your (?:text|content) goes here|this is an example page\. it.s different from a blog post|i am (?:a )?text block|hello world!? welcome to wordpress|reallygreatsite|123 anywhere st|123 street,? new york|(?:info|hello|contact|support|mail)@(?:example|yourdomain|yoursite|yourcompany|yourwebsite|mysite)\.com/i;
 const examples = (list, n = 5) => list.slice(0, n).join('\n') + (list.length > n ? `\n…and ${list.length - n} more` : '');
 
 export const CATEGORIES = {
@@ -249,6 +253,28 @@ export const CHECKS = [
     run: (c) => c.$('a[href^="tel:"]').length ? P('A tap-to-call link was found.') : c.phone ? W(`${c.phone} appears as plain text.`, `<a href="tel:${c.phone.replace(/[^\d+]/g, '')}">${attr(c.phone)}</a>`) : NA('No phone number was recognised on the page.'),
   },
   {
+    id: 'phone-matches', cat: 'customers', weight: 6, effort: 'Quick',
+    name: 'Phone numbers match', problem: 'Your page shows one phone number but calls another',
+    why: 'People expect to reach the number they see. If one of the two is old, some of your customers are calling nobody, and you never find out.',
+    how: ['Decide which number you want customers to use.', 'Look everywhere it appears: the phone button, the WhatsApp button, the contact page, the bottom of the page, and any posters or pictures.', 'Change the others to match.', 'Tap each one on your own phone, and see which number comes up.'],
+    run: (c) => {
+      const links = c.$('a[href^="tel:" i]').toArray().map((e) => ({ to: linkedNumber(e.attribs.href), label: c.text(e) })).filter((l) => l.to);
+      if (!links.length) return NA('There is no phone link to compare.');
+      const link = (n) => `<a href="tel:${pretty(n).replace(/[^\d+]/g, '')}">${attr(n)}</a>`;
+      // Only when the number behind the link is not written on it in any form.
+      for (const l of links) {
+        const says = isWritten(l.to, l.label) ? [] : phonesIn(l.label);
+        if (says.length === 1 && says[0].raw.replace(/\D/g, '') === l.label.replace(/\D/g, '') && !same(says[0].raw, l.to)) return F(`The page says ${says[0].raw}, but tapping it calls ${pretty(l.to)}.`, link(says[0].raw));
+      }
+      const alts = c.$('img[alt]').map((_, e) => e.attribs.alt).get().join(' ');
+      if (links.some((l) => isWritten(l.to, `${c.bodyText} ${alts}`))) return P('The number people see is the number they call.');
+      const seen = phonesIn(c.bodyText).filter((p) => p.said && !links.some((l) => differentKinds(p.raw, l.to)));
+      if (!seen.length) return P('The page shows no other number.');
+      const chat = c.$('a[href*="wa.me/"],a[href*="whatsapp"]').map((_, e) => linkedNumber(e.attribs.href)).get().find((n) => n && !same(n, seen[0].raw));
+      return W(`The phone button calls ${pretty(links[0].to)}, but the page shows ${seen[0].raw}.${chat ? ` The WhatsApp button goes to ${pretty(chat)}.` : ''} Check that both are right.`, '<a href="tel:[your number, with no spaces]">[your number]</a>\n<a href="https://wa.me/[your number, with no spaces and no +]">WhatsApp</a>');
+    },
+  },
+  {
     id: 'share-preview', cat: 'customers', weight: 4, effort: 'Quick',
     name: 'Looks good when shared', problem: 'Shared links to your site look bare',
     why: 'When someone sends your website to a friend on WhatsApp or Facebook, a few hidden settings choose the picture and words that go with it. Without them, the friend sees a plain link or a random picture.',
@@ -271,6 +297,25 @@ export const CHECKS = [
     why: 'If you use forms, analytics or adverts, many countries expect you to say what you collect. Customers and ad platforms look for it too.',
     how: ['Write a short page that says what you collect, why, and how to ask for its removal.', 'Link to it in the footer and beside every form.', 'Ask a local professional what the law requires of you.'],
     run: (c) => c.$('a').toArray().some((e) => /privacy|policies|datenschutz|privacidad|confidentialit/i.test(c.text(e) + ' ' + (e.attribs.href || ''))) ? P('A privacy link was found.') : W('No privacy link was found on this page.', '<a href="/privacy">Privacy policy</a>'),
+  },
+  {
+    id: 'filler-text', cat: 'customers', weight: 4, effort: 'Quick',
+    name: 'No filler text left behind', problem: 'Filler text was left on your page',
+    why: 'Website designs come with made-up text, often starting with "Lorem ipsum", to show where the real words go. A customer who sees it thinks nobody looks after the business.',
+    how: ['Read the page slowly from top to bottom, on a phone and on a computer.', 'Replace each piece with a sentence or two of your own, or delete that part.', 'If you cannot see the text, search for it in your website builder. It may be hidden, and Google still reads it.'],
+    run: (c) => {
+      if (/lorem ipsum|filler text/i.test(`${c.title} ${c.$('h1').first().text()}`)) return NA('This page is about filler text.');
+      const left = [];
+      c.$('body *').each((_, e) => {
+        const own = e.children.filter((n) => n.type === 'text').map((n) => n.data).join(' ');
+        const m = own.match(FILLER);
+        if (!m || c.$(e).closest('script,style,noscript,template,svg,pre,code,textarea,[hidden],[style*="display:none"],[style*="display: none"]').length) return;
+        const t = c.text(e), found = t.search(FILLER), at = found <= 60 ? 0 : found - 40;
+        const bit = (at ? '…' : '') + t.slice(at ? t.indexOf(' ', at) + 1 : 0, at + 120) + (t.length > at + 120 ? '…' : '');
+        if (!left.includes(bit)) left.push(bit);
+      });
+      return left.length ? F(`Still on your page:\n${examples(left.map((t) => `"${t}"`), 3)}`) : P('No leftover filler text was found.');
+    },
   },
   {
     id: 'fresh-year', cat: 'customers', weight: 2, effort: 'Quick',

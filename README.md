@@ -4,10 +4,10 @@ A self-running shop that sells website checkups. A visitor types in a web addres
 
 ## What runs by itself
 
-- The 30 automated checks and the written report
+- The 32 automated checks and the written report
 - Payment (Stripe) and unlocking, even if the buyer closes the tab after paying
 - Report emails (Resend), retried if sending fails
-- 30 free guide pages, one per check, with a sitemap, so search engines have something to find
+- 32 free guide pages, one per check, with a sitemap, so search engines have something to find
 - Removal of unsold scans after 30 days
 
 ## What still needs you

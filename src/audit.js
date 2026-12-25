@@ -1,6 +1,7 @@
 import * as cheerio from 'cheerio';
 import { safeFetch, FetchError } from './fetcher.js';
 import { CHECKS, CATEGORIES } from './checks.js';
+import { phonesIn } from './phones.js';
 
 const VALUE = { pass: 1, warn: 0.5, fail: 0 };
 const MAX_LINKS = 15;
@@ -121,7 +122,7 @@ export async function audit(startUrl, { fetcher = safeFetch, userAgent = 'Fixlis
     words: wordCount,
     bytes: Buffer.byteLength(page.body),
     brand: meta('og:site_name') || domainName[0].toUpperCase() + domainName.slice(1),
-    phone: bodyText.match(/(?:\+\d{1,3}[\s.-]?)?\(?\d{3,5}\)?[\s.-]\d{3,4}[\s.-]\d{3,4}\b/)?.[0],
+    phone: phonesIn(bodyText)[0]?.raw,
     robotsBlocked: robotsBlocksAll(robotsTxt), sitemap,
     faviconOk: favicon?.status === 200, httpFinal: httpPage?.url ?? null,
     linksChecked: toTest.length, broken,
