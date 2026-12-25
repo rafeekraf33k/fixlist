@@ -2,6 +2,7 @@ import express from 'express';
 import Stripe from 'stripe';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { config, price } from './config.js';
 import { openStore } from './store.js';
 import { auditIsolated } from './isolate.js';
@@ -12,6 +13,9 @@ import * as view from './views.js';
 
 const MAX_ACTIVE_SCANS = 3;
 const SCANS_PER_HOUR = 15;
+
+const samplePages = Object.fromEntries(['cafe', 'repairs', 'salon'].map((n) => [n,
+  readFileSync(new URL(`../public/samples/${n}/index.html`, import.meta.url), 'utf8').replaceAll('{{base}}', config.baseUrl)]));
 
 export function createApp({ store, stripe, audit = auditIsolated }) {
   const app = express();
@@ -58,6 +62,11 @@ export function createApp({ store, stripe, audit = auditIsolated }) {
 
   // Before the static folder, which would otherwise redirect /samples to /samples/.
   app.get('/samples', (req, res) => res.send(view.samples()));
+  // WhatsApp only shows a link's picture if its address is complete, so fill ours in.
+  app.get('/samples/:name/', (req, res, next) => {
+    const page = req.path.endsWith('/') && samplePages[req.params.name];
+    if (page) res.send(page); else next();
+  });
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)), { maxAge: '1h' }));
   app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 

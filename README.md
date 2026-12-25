@@ -43,4 +43,8 @@ Then open http://localhost:3000. Run the tests with `npm test`.
 
 With your own domain, also set `BASE_URL` to it. All settings are listed in `.env.example`.
 
+## Sample websites
+
+`/samples` shows three sites to show to small businesses: a cafeteria, a repair company and a ladies' salon. Each one is a separate folder in `public/samples`, with its own design. Prices and wording, in both languages, are in each `index.html`. The photos are real, licensed CC BY 2.0, and credited at the bottom of each page: keep the credits, or replace the photos with the client's own.
+
 Run only one copy of the app at a time, because orders are kept in a single SQLite file. Back up that disk: it holds your buyers' reports.

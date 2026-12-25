@@ -104,12 +104,28 @@ test('a failed email is retried', async () => {
 });
 
 test('pages, admin lock and bad input', async () => {
-  for (const p of ['/', '/guides', '/guides/page-title', '/terms', '/privacy', '/sitemap.xml', '/robots.txt', '/health', '/style.css', '/samples', '/samples/cafe/', '/samples/repairs/', '/samples/salon/', '/samples/sample.js']) assert.equal((await get(p)).status, 200, p);
+  for (const p of ['/', '/guides', '/guides/page-title', '/terms', '/privacy', '/sitemap.xml', '/robots.txt', '/health', '/style.css', '/samples', '/samples/cafe/', '/samples/repairs/', '/samples/salon/']) assert.equal((await get(p)).status, 200, p);
   for (const p of ['/scan/nope', '/report/nope', '/guides/constructor', '/paid']) assert.equal((await get(p)).status, 404, p);
   assert.equal((await get('/admin')).status, 401);
   assert.equal((await get('/admin', { authorization: 'Basic ' + btoa('x:pw') })).status, 200);
   assert.equal((await post('/scan', { url: 'http://169.254.169.254/' })).status, 400);
   assert.equal((await post('/scan', {})).status, 400);
+});
+
+test('sample sites are complete: every picture, font and script loads, in both languages', async () => {
+  const { load } = await import('cheerio');
+  for (const name of ['cafe', 'repairs', 'salon']) {
+    const page = `/samples/${name}/`, html = await (await get(page)).text(), $ = load(html);
+    assert.ok(!html.includes('{{'), 'the link preview address is filled in');
+    assert.equal($('meta[property="og:image"]').attr('content'), `http://shop.test${page}share.jpg`);
+    assert.match($('.sample').text(), /Sample website/, 'it says that the business is made up');
+    assert.match($('footer').text(), /CC BY 2\.0/, 'photographers are credited');
+    for (const el of $('span[lang=en]:not(.stay)').toArray()) assert.ok($(el).siblings('[lang=ar]').length || $(el).parent().siblings().find('[lang=ar]').length || $(el).parent().find('[lang=ar]').length || $(el).closest('p,div,li').find('[lang=ar]').length || /suits me/.test($(el).text()), `no Arabic beside: ${$(el).text()}`);
+    const css = await (await get(`${page}style.css`)).text();
+    const files = [...$('img,script').map((_, e) => $(e).attr('src')).get(), ...$('link[href]').map((_, e) => $(e).attr('href')).get(), 'share.jpg', ...[...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1])];
+    for (const f of new Set(files)) assert.equal((await get(new URL(f, `http://x${page}`).pathname)).status, 200, `${name}: ${f}`);
+  }
+  assert.equal((await get('/samples/cafe')).status, 301);
 });
 
 test('one visitor cannot scan without limit', async () => {

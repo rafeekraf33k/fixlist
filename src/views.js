@@ -9,11 +9,11 @@ const tone = (n) => (n >= 85 ? 'good' : n >= 60 ? 'mid' : 'bad');
 const verdict = (n) => (n >= 85 ? 'In good shape' : n >= 60 ? 'Needs some work' : 'Needs attention');
 const contact = () => config.supportEmail ? `<a href="mailto:${esc(config.supportEmail)}">${esc(config.supportEmail)}</a>` : 'the address on your receipt';
 
-export function layout({ title, description = '', body, path, noindex, cls = '' }) {
+export function layout({ title, description = '', body, path, noindex, cls = '', css = '' }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>${description ? `<meta name="description" content="${esc(description)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">` : ''}
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(config.baseUrl + path)}">`}
-<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${css && `<link rel="stylesheet" href="${css}">`}<script defer src="/app.js"></script></head>
 <body class="${cls}"><header class="top"><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17l7 7L27 8" fill="none" stroke="currentColor" stroke-width="6"/></svg>Fixlist</a><nav><a href="/#report">What you get</a><a href="/guides">Free guides</a></nav></header>
 <main>${body}</main>
 <footer><p>${esc(config.businessName)}</p><nav><a href="/guides">Guides</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a>${config.supportEmail ? `<a href="mailto:${esc(config.supportEmail)}">Contact</a>` : ''}</nav></footer></body></html>`;
@@ -87,7 +87,14 @@ export const terms = () => layout({ title: 'Terms and refunds | Fixlist', path: 
 export const privacy = () => layout({ title: 'Privacy | Fixlist', path: '/privacy', body: `<section class="band narrow"><h1>Privacy</h1><p>${esc(config.businessName)} runs this service. Contact: ${contact()}.</p>
 <h2>What we keep</h2><p>The web address you enter and the result, which we delete after 30 days unless a report was bought. For buyers, we also keep the email address, amount and report so that the link keeps working.</p><h2>Who else is involved</h2><p>Stripe takes the payment, and we never see your card number. Resend sends your report email. Our hosting company stores the data.</p><h2>Cookies and tracking</h2><p>We set no cookies and use no analytics or advertising trackers. We hold your IP address in memory for up to an hour to stop abuse.</p><h2>Your choices</h2><p>Write to us to see or delete your data.</p></section>` });
 
-export const samples = () => layout({ title: 'Sample websites | Fixlist', path: '/samples', noindex: true, body: `<section class="band narrow"><h1>Sample websites</h1><p class="lead">Simple websites for small businesses, in English and Arabic, with WhatsApp ordering or booking. The businesses shown are invented.</p><ul class="guides"><li><a href="/samples/cafe/">Karak café</a></li><li><a href="/samples/repairs/">Home repair company</a></li><li><a href="/samples/salon/">Ladies salon</a></li></ul></section>` });
+const SAMPLES = [
+  ['cafe', 'cup', 720, 747, 'A paper cup of karak, still frothing', 'Gulmohar Cafeteria', 'كافتيريا جلمهار', 'A karak shop. Tap the menu and your order is written on the slip.'],
+  ['repairs', 'spanners', 683, 1024, 'A drawer full of old spanners', 'Blue Spanner', 'المفتاح الأزرق', 'Home repairs. Say what’s gone wrong and get something to try before you pay.'],
+  ['salon', 'hand-1', 733, 1024, 'Two hands covered in dark bridal henna', 'Khait', 'خيط', 'A ladies’ salon. Choose your henna from the book on the front table.'],
+];
+export const samples = () => layout({ title: 'Three websites to look at', path: '/samples', noindex: true, css: '/samples/index.css', cls: 'samples', body: `<section class="band"><h1>Three websites to look at</h1><p class="lead">The businesses are made up. The ordering is real: it opens WhatsApp with the message already written. All three are in English and Arabic.</p></section>
+<ul class="shops">${SAMPLES.map(([id, img, w, h, alt, en, ar, text]) => `<li class="${id}"><a href="/samples/${id}/"><img src="/samples/${id}/photos/${img}.webp" width="${w}" height="${h}" alt="${alt}"><b>${en} <span lang="ar">${ar}</span></b><span>${text}</span></a></li>`).join('')}</ul>
+<p class="thanks">Photos, cropped, by <a href="https://www.flickr.com/photos/vrysxy/8636757389">Vrysxy</a>, <a href="https://www.flickr.com/photos/benhosking/7736646338">Ben Hosking</a> and <a href="https://www.flickr.com/photos/28391140@N03/5844543615/">ChiLam Ly</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p>` });
 
 export const admin = (s) => layout({ title: 'Your sales', noindex: true, body: `<section class="band"><h1>Your sales</h1>${config.demo ? '<p class="note">Demo mode is on. These orders are not real money.</p>' : ''}<div class="stats">
 <div><b>${s.month.map((m) => money(m.total, m.currency)).join(' + ') || money(0, config.currency)}</b>last 30 days, before fees and refunds</div><div><b>${s.revenue.map((m) => money(m.total, m.currency)).join(' + ') || money(0, config.currency)}</b>all time</div><div><b>${s.month.reduce((a, m) => a + m.n, 0)} of ${s.scans30}</b>checks that led to a sale, last 30 days</div><div><b>${s.stuck}</b>report emails not sent yet</div></div>
