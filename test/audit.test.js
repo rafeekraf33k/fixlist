@@ -55,3 +55,12 @@ test('email links hidden by Cloudflare are not called broken', async () => {
   assert.equal(status(r, 'broken-links'), 'na');
   assert.equal(status(r, 'easy-contact'), 'pass');
 });
+
+test('security and waiting pages are refused, not scored', async () => {
+  const refuse = (page) => assert.rejects(audit('https://w.test/', { fetcher: site({ 'https://w.test/': page }) }), /security or waiting page/);
+  await refuse({ status: 202, body: '<html><head><meta name="robots" content="noindex"></head><body></body></html>' });
+  await refuse({ body: '<html><head><meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/"></head></html>' });
+  await refuse({ body: '<html><head><title>Just a moment...</title><script>window._cf_chl_opt={}</script></head><body>Checking</body></html>' });
+  const real = await audit('https://w.test/', { fetcher: site({ 'https://w.test/': { body: '<html><head><meta name="robots" content="noindex"></head><body>' + 'word '.repeat(120) + '</body></html>' } }) });
+  assert.equal(status(real, 'google-allowed'), 'fail', 'a real page hidden from Google is still reported');
+});

@@ -67,6 +67,14 @@ export async function audit(startUrl, { fetcher = safeFetch, userAgent = 'Fixlis
   // Block ends become spaces, so neighbouring words are not glued together.
   const bodyText = clean(cheerio.load((visible.html() || '').replace(/<\/?[a-z][^>]*>/gi, ' $& ')).text());
 
+  // Bot checks and "please wait" screens arrive as normal pages. Scoring one would
+  // tell the owner false things about their real site, and could sell a wrong report.
+  const wordCount = bodyText ? bodyText.split(' ').length : 0;
+  const challenge = /sgcaptcha|cf-chl|challenge-platform\/h\/|cf_chl_opt|_Incapsula_Resource|ddos-guard|aws-waf-token/i.test(page.body) && wordCount < 80;
+  const nearlyEmpty = wordCount < 40 && (/noindex/i.test(meta('robots')) || $('meta[http-equiv="refresh" i]').length > 0);
+  if (page.status === 202 || challenge || nearlyEmpty)
+    throw new FetchError('The site showed us a security or waiting page instead of its real content, so we could not check it fairly.');
+
   const links = new Set();
   $('a[href]').each((_, e) => {
     try {
@@ -107,7 +115,7 @@ export async function audit(startUrl, { fetcher = safeFetch, userAgent = 'Fixlis
   const domainName = hostname.replace(/^www\./, '').split('.')[0];
   const ctx = {
     $, url, origin, title, meta, text, bodyText, headers: page.headers, ttfb: page.ttfb,
-    words: bodyText ? bodyText.split(' ').length : 0,
+    words: wordCount,
     bytes: Buffer.byteLength(page.body),
     brand: meta('og:site_name') || domainName[0].toUpperCase() + domainName.slice(1),
     phone: bodyText.match(/(?:\+\d{1,3}[\s.-]?)?\(?\d{3,5}\)?[\s.-]\d{3,4}[\s.-]\d{3,4}\b/)?.[0],
