@@ -56,6 +56,8 @@ export function createApp({ store, stripe, audit = auditIsolated }) {
     res.json({ received: true });
   });
 
+  // Before the static folder, which would otherwise redirect /samples to /samples/.
+  app.get('/samples', (req, res) => res.send(view.samples()));
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)), { maxAge: '1h' }));
   app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 

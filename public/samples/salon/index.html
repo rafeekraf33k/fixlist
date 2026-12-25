@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neem and Rose Ladies Salon (sample website)</title><meta name="robots" content="noindex"><meta name="description" content="A sample website for an invented business in Dubai.">
+<link rel="icon" href="/icon.svg"><style>
+@font-face{font-family:'El Messiri';font-weight:700;font-display:swap;src:url(/samples/fonts/el-messiri-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'El Messiri';font-weight:700;font-display:swap;src:url(/samples/fonts/el-messiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Almarai';font-weight:400;font-display:swap;src:url(/samples/fonts/almarai-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Almarai';font-weight:400;font-display:swap;src:url(/samples/fonts/almarai-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Almarai';font-weight:700;font-display:swap;src:url(/samples/fonts/almarai-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Almarai';font-weight:700;font-display:swap;src:url(/samples/fonts/almarai-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+:root{color-scheme:light dark;--field:light-dark(#f7a8b8,#4a1730);--bg:light-dark(#fff,#260b19);--ink:light-dark(#3b0f26,#fff);--mute:light-dark(#4d5561,#c3c9d4);--line:light-dark(#d8dce3,#39424f);--red:#a3174f;--deep:#3b0f26;--sun:#ffd9a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Almarai,Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}ul{list-style:none;padding:0}
+h1,h2,.logo{font-family:'El Messiri',Almarai,Tahoma,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(42px,7vw,72px)}h2{font-size:clamp(34px,4.6vw,48px)}h3{font-size:22px;line-height:1.3}
+[dir=rtl] h1,[dir=rtl] h2{line-height:1.25}
+a{color:inherit}button,.btn{font:700 17px/1.2 Almarai,Tahoma,sans-serif;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 6px var(--deep)}
+.wrap{padding-inline:max(16px,5vw,calc((100vw - 1180px)/2))}
+.sample{background:var(--deep);color:#fff;font-size:14px;padding-block:7px;text-align:center}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;padding-block:12px}
+.hero{background:var(--field)}.logo{font-size:27px;color:var(--ink)}
+.top nav{display:flex;align-items:center;gap:4px 18px}.top nav a{padding:10px 0}
+#lang{background:var(--bg);color:var(--ink);border:0;border-radius:8px;min-height:44px;padding:0 16px}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3vw;align-items:end}
+.scene>div{padding-block:28px 64px;align-self:center}.scene p{font-size:20px;max-width:27em;margin-block:16px 24px}
+.scene svg{display:block;width:100%;height:auto}[dir=rtl] .scene svg{transform:scaleX(-1)}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:10px;border:0;text-decoration:none;background:var(--red);color:#fff}
+.btn.b{background:var(--bg);color:var(--ink)}
+.status{display:inline-flex;align-items:center;gap:9px;background:var(--deep);color:#fff;font-weight:700;border-radius:8px;padding:6px 14px;margin-bottom:18px}
+.status i{width:11px;height:11px;border-radius:50%;background:#ff8a80}.status.on i{background:#6ff0a4}
+.menu{padding-block:56px}.menu>p{color:var(--mute);margin:8px 0 30px}
+.cols{columns:2;column-gap:64px}.cat{break-inside:avoid;margin-bottom:38px}
+.cat h3{background:var(--red);color:#fff;border-radius:8px;padding:7px 16px;margin-bottom:4px}
+.cat li{display:grid;grid-template-columns:1fr auto auto;gap:4px 16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.cat b{display:block;font-size:18px;line-height:1.35}.cat small{font-size:15px;color:var(--mute)}.price{font-weight:700;white-space:nowrap}
+.step{display:flex;align-items:center}.step button{width:44px;height:44px;border-radius:9px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:22px}
+.step output{width:34px;text-align:center;font-weight:700}.step.zero .m,.step.zero output{display:none}.step .p{background:var(--sun);border-color:var(--sun);color:#0d2b2b}
+.visit{background:var(--field);padding-block:56px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 48px;margin-top:26px}
+.three p{margin-block:6px 16px}.big{font-family:'El Messiri',Almarai,sans-serif;font-size:32px;line-height:1.25}
+footer{background:var(--deep);color:#fff;padding-block:26px;}body:has(#bar:not([hidden])) footer{padding-bottom:110px}footer{font-size:15px}
+#bar{position:fixed;inset-inline:0;bottom:0;background:var(--deep);color:#fff;padding-block:12px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+#bar[hidden]{display:none}#bar b{font-size:19px}
+dialog{width:min(460px,calc(100vw - 32px));max-height:86vh;overflow:auto;border:0;border-radius:16px;padding:24px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#041a1acc}dialog h2{font-size:32px;margin-bottom:14px}
+.msg{background:light-dark(#dcf8c6,#0f5c4c);color:light-dark(#0d2b2b,#fff);border-radius:12px;padding:14px 16px;white-space:pre-line;margin-bottom:14px}
+.why{font-size:15px;color:var(--mute);margin-bottom:18px}
+@media(min-width:761px){.scene svg{width:calc(100% + max(16px,5vw,calc((100vw - 1180px)/2)))}[dir=rtl] .scene svg{justify-self:start}}@media(max-width:760px){.scene svg{width:calc(100% + 2*max(16px,5vw));margin-inline:calc(-1*max(16px,5vw))}.scene{grid-template-columns:minmax(0,1fr)}.scene>div{padding-block:18px 4px}.cols{columns:1}.three{grid-template-columns:minmax(0,1fr)}.top nav a{display:none}}
+@media(prefers-reduced-motion:no-preference){.steam path{animation:s 4s ease-in-out infinite alternate}.steam path:nth-child(2){animation-delay:-2s}@keyframes s{from{transform:translateY(8px);opacity:.45}to{transform:translateY(-8px);opacity:.95}}}
+#view{white-space:nowrap}@media(max-width:760px){.top{flex-wrap:nowrap}.logo{font-size:23px;line-height:1.2}}
+.once .m,.once output{display:none}.once .p[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.cat h3{background:none;color:light-dark(#a3174f,#f7a8b8);padding:0 0 8px;border-bottom:3px solid;border-radius:0;font-family:'El Messiri',sans-serif;font-size:28px}.step .p{border-radius:50%}.btn,#lang{border-radius:99px}
+</style></head><body class="once">
+<p class="sample wrap" data-t="sample"></p>
+<header class="hero"><div class="wrap top"><span class="logo" data-t="name"></span><nav><a href="#menu" data-t="menu"></a><a href="#visit" data-t="visit"></a><button id="lang" type="button"></button></nav></div>
+<div class="wrap scene"><div><span class="status" id="status"><i></i><span></span></span><h1 data-t="head"></h1><p data-t="intro"></p><div class="acts"><a class="btn" href="#menu" data-t="order"></a><button class="btn b" type="button" data-demo="map" data-t="dir"></button></div></div>
+<svg viewBox="0 0 620 560" aria-hidden="true"><path d="M70 560V250a240 240 0 0 1 480 0v310z" fill="#3b0f26" opacity=".25" transform="translate(16 10)"/><path d="M70 560V250a240 240 0 0 1 480 0v310z" fill="#e8b04c"/><path d="M92 560V250a218 218 0 0 1 436 0v310z" fill="#fff1ec"/><path d="M92 420L430 66a218 218 0 0 1 60 50L92 520z" fill="#fff" opacity=".75"/>
+<path d="M190 560c-6-60 40-84 84-92h72c44 8 90 32 84 92z" fill="#0f6b5c"/><path d="M286 390h48v84q-24 22-48 0z" fill="#a8683f"/><path d="M226 250c-4 90 30 160 84 160s88-70 84-160c-2-54-168-54-168 0z" fill="#c1804f"/><path d="M356 206c30 60 22 158-46 204 54 0 88-70 84-160z" fill="#a8683f" opacity=".55"/>
+<path d="M310 130c-94 0-132 66-126 156 4 68-34 112-22 190 34 26 72 14 88-14-26-60-30-128-14-196 40-6 74-22 92-48 14 28 34 42 56 48 14 74 10 140-14 196 16 28 54 40 88 14 12-78-26-122-22-190 6-90-32-156-126-156z" fill="#2a0a1b"/><path d="M212 230c12-44 44-70 84-76M420 300c4 50 24 90 22 140" fill="none" stroke="#7a2a50" stroke-width="9" stroke-linecap="round"/>
+<g fill="none" stroke="#2a0a1b" stroke-width="7" stroke-linecap="round"><path d="M252 302q18 14 36 0M334 302q18 14 36 0M250 280q18-12 38-4M334 276q20-8 38 4"/></g><path d="M286 358q24-14 48 0q-24 26-48 0z" fill="#a3174f"/><circle cx="222" cy="342" r="8" fill="#e8b04c"/><circle cx="398" cy="342" r="8" fill="#e8b04c"/>
+<path d="M0 520h620v40H0z" fill="#a3174f"/><path d="M0 520h620v10H0z" fill="#cc3b74"/>
+<g><rect x="20" y="452" width="56" height="70" rx="10" fill="#a3174f"/><rect x="35" y="396" width="26" height="60" rx="5" fill="#2a0a1b"/><path d="M28 462h9v48h-9z" fill="#fff" opacity=".5"/><rect x="90" y="462" width="52" height="60" rx="10" fill="#0f6b5c"/><rect x="104" y="410" width="24" height="56" rx="5" fill="#2a0a1b"/><path d="M98 472h8v40h-8z" fill="#fff" opacity=".5"/></g>
+<g transform="translate(536 462)"><path d="M0 60V10" stroke="#0f6b5c" stroke-width="8"/><path d="M-30 58h60l-8 0z"/><circle r="44" cy="-14" fill="#cc3b74"/><path d="M-26-14a26 26 0 1 1 40 22M-10-12a12 12 0 1 1 20 8" fill="none" stroke="#fbd0db" stroke-width="7" stroke-linecap="round"/><path d="M-2 46c-36 4-44-18-44-18 30-8 44 4 44 18z" fill="#0f6b5c"/></g></svg></div></header>
+<main><section class="menu wrap" id="menu"><h2 data-t="menu"></h2><p data-t="note"></p><div class="cols" id="cols" ></div></section>
+<section class="visit" id="visit"><div class="wrap"><h2 data-t="visit"></h2><div class="three"><div><h3 data-t="hoursT"></h3><p class="big" data-t="hours"></p><p data-t="hours2"></p></div><div><h3 data-t="whereT"></h3><p data-t="where"></p><button class="btn b" type="button" data-demo="map" data-t="dir"></button></div><div><h3 data-t="callT"></h3><p class="big"><bdi>04 000 0000</bdi></p><button class="btn b" type="button" data-demo="call" data-t="wa"></button></div></div></div></section></main>
+<footer class="wrap"><p data-t="foot"></p></footer>
+<div id="bar" class="wrap" hidden><b aria-live="polite"></b><button class="btn" id="view" type="button" data-t="view"></button></div>
+<dialog id="dlg"><h2></h2><div class="msg"></div><p class="why"></p><button class="btn" id="close" type="button" data-t="close"></button></dialog>
+<script src="data.js"></script><script src="/samples/sample.js"></script></body></html>

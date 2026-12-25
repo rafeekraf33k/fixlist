@@ -104,7 +104,7 @@ test('a failed email is retried', async () => {
 });
 
 test('pages, admin lock and bad input', async () => {
-  for (const p of ['/', '/guides', '/guides/page-title', '/terms', '/privacy', '/sitemap.xml', '/robots.txt', '/health', '/style.css']) assert.equal((await get(p)).status, 200, p);
+  for (const p of ['/', '/guides', '/guides/page-title', '/terms', '/privacy', '/sitemap.xml', '/robots.txt', '/health', '/style.css', '/samples', '/samples/cafe/', '/samples/repairs/', '/samples/salon/', '/samples/sample.js']) assert.equal((await get(p)).status, 200, p);
   for (const p of ['/scan/nope', '/report/nope', '/guides/constructor', '/paid']) assert.equal((await get(p)).status, 404, p);
   assert.equal((await get('/admin')).status, 401);
   assert.equal((await get('/admin', { authorization: 'Basic ' + btoa('x:pw') })).status, 200);
