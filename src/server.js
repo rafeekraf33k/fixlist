@@ -71,7 +71,8 @@ export function createApp({ store, stripe, audit = auditIsolated }) {
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)), { maxAge: '1h' }));
   app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 
-  app.get('/', (req, res) => res.send(view.home({ open })));
+  // /?site=their-shop.com puts the address on the sign, ready to check. Handy in messages and QR codes.
+  app.get('/', (req, res) => res.send(view.home({ open, value: typeof req.query.site === 'string' ? req.query.site.slice(0, 200) : '' })));
   app.get('/health', (req, res) => res.send('ok'));
 
   const hits = new Map();

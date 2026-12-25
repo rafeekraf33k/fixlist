@@ -53,6 +53,10 @@ Your website is a shop, so the pages are one too. The address you type is letter
 - `share.jpg` and `img/share-0.jpg` to `share-100.jpg` are the pictures WhatsApp shows with a link. A result uses the one nearest its score. They are screenshots of these pages, so make new ones if you change the design.
 - The example on the homepage comes from the real check, so it always matches what a customer gets.
 
+## A ready-made link for one shop
+
+`https://YOUR-ADDRESS/?site=their-shop.com` opens the homepage with their address already on the sign. They only have to press the button. Use it in messages and QR codes: unlike a result link, it never expires.
+
 ## Sample websites
 
 `/samples` shows three sites to show to small businesses: a cafeteria, a repair company and a ladies' salon. Each one is a separate folder in `public/samples`, with its own design. Prices and wording, in both languages, are in each `index.html`. The photos are real, licensed CC BY 2.0, and credited at the bottom of each page: keep the credits, or replace the photos with the client's own.

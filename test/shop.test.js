@@ -135,6 +135,15 @@ test('the homepage and a result: pictures load, photographers are credited, the 
   }
 });
 
+test('a link can put an address on the sign, but nothing else', async () => {
+  const { load } = await import('cheerio');
+  const at = async (q) => load(await (await get(`/?${q}`)).text())('#url').attr('value');
+  assert.equal(await at('site=bobs.test'), 'bobs.test');
+  assert.equal(await at('site=a&site=b'), '');
+  const evil = await (await get(`/?site=${encodeURIComponent('"><script>x</script>')}`)).text();
+  assert.ok(!evil.includes('<script>x'));
+});
+
 test('a wrong address keeps what was typed and says what to do', async () => {
   const { load } = await import('cheerio');
   const res = await post('/scan', { url: 'my shop' });
