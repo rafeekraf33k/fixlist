@@ -89,9 +89,12 @@ export async function audit(startUrl, { fetcher = safeFetch, userAgent = 'Fixlis
   const queue = [...toTest];
   const worker = async () => {
     for (let l; (l = queue.shift()); ) {
-      const r = await quiet(l, { maxBytes: 0 });
-      // Only a definite "not found" counts; blocks and hiccups are not the owner's fault.
-      if (r && (r.status === 404 || r.status === 410)) broken.push(`${l} (${r.status})`);
+      let r = await quiet(l, { maxBytes: 0 });
+      // A page that crashes counts only if it crashes twice. 503 often means "come back later", so it never does.
+      const crashed = () => r && r.status >= 500 && r.status !== 503;
+      if (crashed()) { await new Promise((done) => setTimeout(done, 1000)); r = await quiet(l, { maxBytes: 0 }); }
+      if (r && (r.status === 404 || r.status === 410)) broken.push(`${l} (${r.status}, page not found)`);
+      else if (crashed()) broken.push(`${l} (${r.status}, the page crashes)`);
     }
   };
 

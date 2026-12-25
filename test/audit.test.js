@@ -49,6 +49,18 @@ test('private addresses cannot be reached', async () => {
   assert.equal(normalizeUrl(' Example.com '), 'https://example.com/');
 });
 
+test('a page that crashes twice is a broken link, a single hiccup is not', async () => {
+  const seen = {};
+  const fetcher = async (url) => {
+    seen[url] = (seen[url] || 0) + 1;
+    const status = url.endsWith('/hair') || (url.endsWith('/nails') && seen[url] === 1) ? 500 : url.endsWith('/busy') ? 503 : 200;
+    return { url, status, headers: { 'content-type': 'text/html' }, ttfb: 50, hops: [], body: `<html><head><title>Salon</title></head><body>${'word '.repeat(120)}<a href="/hair">Hair</a><a href="/nails">Nails</a><a href="/busy">Busy</a></body></html>` };
+  };
+  const links = (await audit('https://salon.test/', { fetcher })).issues.find((i) => i.id === 'broken-links');
+  assert.match(links.found, /^1 of 3 tested links failed:/);
+  assert.match(links.found, /\/hair \(500, the page crashes\)/);
+});
+
 test('email links hidden by Cloudflare are not called broken', async () => {
   const body = '<html><body><a href="/cdn-cgi/l/email-protection#ab">[email protected]</a></body></html>';
   const r = await audit('https://cf.test/', { fetcher: site({ 'https://cf.test/': { body } }) });
