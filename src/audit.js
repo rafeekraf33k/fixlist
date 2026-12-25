@@ -1,0 +1,127 @@
+import * as cheerio from 'cheerio';
+import { safeFetch, FetchError } from './fetcher.js';
+import { CHECKS, CATEGORIES } from './checks.js';
+
+const VALUE = { pass: 1, warn: 0.5, fail: 0 };
+const MAX_LINKS = 15;
+
+// True when robots.txt shuts Google out of the whole site.
+export function robotsBlocksAll(txt) {
+  const groups = [];
+  let cur = null, lastWasAgent = false;
+  for (const raw of txt.split(/\r?\n/)) {
+    const m = raw.replace(/#.*/, '').match(/^\s*([a-z-]+)\s*:\s*(.*?)\s*$/i);
+    if (!m) continue;
+    const k = m[1].toLowerCase();
+    if (k === 'user-agent') {
+      if (!lastWasAgent) groups.push((cur = { agents: [], rules: [] }));
+      cur.agents.push(m[2].toLowerCase());
+      lastWasAgent = true;
+    } else if (k === 'allow' || k === 'disallow') {
+      cur?.rules.push([k, m[2]]);
+      lastWasAgent = false;
+    }
+  }
+  const pick = (a) => groups.filter((g) => g.agents.includes(a));
+  const use = pick('googlebot').length ? pick('googlebot') : pick('*');
+  const rules = use.flatMap((g) => g.rules);
+  const all = (v) => v === '/' || v === '/*';
+  return rules.some(([k, v]) => k === 'disallow' && all(v)) && !rules.some(([k, v]) => k === 'allow' && (all(v) || v === '/$'));
+}
+
+function scoreOf(results) {
+  let got = 0, max = 0;
+  for (const r of results) if (r.s !== 'na') { got += r.weight * VALUE[r.s]; max += r.weight; }
+  return max ? Math.round((got / max) * 100) : null;
+}
+
+export async function audit(startUrl, { fetcher = safeFetch, userAgent = 'FixlistBot/1.0' } = {}) {
+  const get = (u, o = {}) => fetcher(u, { userAgent, ...o });
+  const quiet = (u, o) => get(u, { timeout: 6000, ...o }).catch(() => null);
+
+  let page;
+  try {
+    page = await get(startUrl);
+  } catch (e) {
+    if (e instanceof FetchError) throw e;
+    // Certificates and refused connections are common on small sites: try http before giving up.
+    page = startUrl.startsWith('https:') ? await quiet(startUrl.replace(/^https:/, 'http:'), { timeout: 10_000 }) : null;
+    if (!page) throw new FetchError('We could not reach that site. Check the spelling and try again.');
+  }
+  if (page.status < 200 || page.status > 299)
+    throw new FetchError(`The site answered with an error (${page.status}), so we could not check it. Some sites block automated visitors.`);
+  if (!/html/i.test(page.headers['content-type'] || 'text/html')) throw new FetchError('That address is a file, not a web page.');
+
+  const $ = cheerio.load(page.body);
+  const url = page.url, { origin, hostname, host } = new URL(url);
+  const clean = (s) => s.replace(/\s+/g, ' ').trim();
+  const text = (e) => clean($(e).text());
+  const metas = {};
+  $('meta').each((_, e) => {
+    const k = (e.attribs.name || e.attribs.property || '').toLowerCase();
+    if (k && !(k in metas)) metas[k] = clean(e.attribs.content || '');
+  });
+  const meta = (n) => metas[n] || '';
+  const visible = $('body').clone();
+  visible.find('script,style,noscript,template,svg').remove();
+  // Block ends become spaces, so neighbouring words are not glued together.
+  const bodyText = clean(cheerio.load((visible.html() || '').replace(/<\/?[a-z][^>]*>/gi, ' $& ')).text());
+
+  const links = new Set();
+  $('a[href]').each((_, e) => {
+    try {
+      const l = new URL(e.attribs.href, url);
+      l.hash = '';
+      if (l.host === host && /^https?:$/.test(l.protocol) && l.href !== url && !/logout|signout|delete|remove|add-to-cart|unsubscribe/i.test(l.href)) links.add(l.href);
+    } catch { /* unreadable link */ }
+  });
+  const toTest = [...links].slice(0, MAX_LINKS);
+  const broken = [];
+  const queue = [...toTest];
+  const worker = async () => {
+    for (let l; (l = queue.shift()); ) {
+      const r = await quiet(l, { maxBytes: 0 });
+      // Only a definite "not found" counts; blocks and hiccups are not the owner's fault.
+      if (r && (r.status === 404 || r.status === 410)) broken.push(`${l} (${r.status})`);
+    }
+  };
+
+  const [robots, favicon, httpPage] = await Promise.all([
+    quiet(origin + '/robots.txt', { maxBytes: 600_000 }),
+    quiet(origin + '/favicon.ico', { maxBytes: 0 }),
+    url.startsWith('https:') ? quiet(`http://${hostname}/`, { maxBytes: 0 }) : null,
+    worker(), worker(), worker(), worker(),
+  ]);
+  const isText = (r) => r && r.status === 200 && !/html/i.test(r.headers['content-type'] || '');
+  const robotsTxt = isText(robots) ? robots.body : '';
+  let sitemap = robotsTxt.match(/^\s*sitemap\s*:\s*(\S+)/im)?.[1];
+  if (!sitemap) {
+    for (const p of ['/sitemap.xml', '/sitemap_index.xml']) {
+      const r = await quiet(origin + p, { maxBytes: 0 });
+      if (isText(r)) { sitemap = origin + p; break; }
+    }
+  }
+
+  const title = clean($('head > title').first().text() || $('title').first().text());
+  const domainName = hostname.replace(/^www\./, '').split('.')[0];
+  const ctx = {
+    $, url, origin, title, meta, text, bodyText, headers: page.headers, ttfb: page.ttfb,
+    words: bodyText ? bodyText.split(' ').length : 0,
+    bytes: Buffer.byteLength(page.body),
+    brand: meta('og:site_name') || domainName[0].toUpperCase() + domainName.slice(1),
+    phone: bodyText.match(/(?:\+\d{1,3}[\s.-]?)?\(?\d{3,5}\)?[\s.-]\d{3,4}[\s.-]\d{3,4}\b/)?.[0],
+    robotsBlocked: robotsBlocksAll(robotsTxt), sitemap,
+    faviconOk: favicon?.status === 200, httpFinal: httpPage?.url ?? null,
+    linksChecked: toTest.length, broken,
+  };
+
+  const results = CHECKS.map((c) => ({ id: c.id, cat: c.cat, weight: c.weight, ...c.run(ctx) }));
+  const cost = (r) => r.weight * (1 - VALUE[r.s]);
+  const issues = results.filter((r) => r.s === 'fail' || r.s === 'warn').sort((a, b) => cost(b) - cost(a));
+  return {
+    url, host: hostname.replace(/^www\./, ''), checkedAt: new Date().toISOString(),
+    score: scoreOf(results),
+    categories: Object.keys(CATEGORIES).map((k) => ({ id: k, score: scoreOf(results.filter((r) => r.cat === k)) })),
+    issues, passed: results.filter((r) => r.s === 'pass'), skipped: results.filter((r) => r.s === 'na'),
+  };
+}
