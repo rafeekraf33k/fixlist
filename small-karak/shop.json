@@ -1,0 +1,19 @@
+{
+  "spreadshop": "",
+  "contact": "",
+  "categories": { "karak": "Karak", "sayings": "Things we say", "growing-up": "Growing up there", "leaving": "Leaving and going back" },
+  "shirts": [
+    { "id": "karak", "cat": "karak", "name": "Two dirhams, still", "colour": "Dark red", "text": "A paper cup of karak, steam and all. Everything else went up in price. Karak had some respect.", "tags": "tea chai cup كرك", "price": "", "link": "" },
+    { "id": "five", "cat": "sayings", "name": "Yalla, five minutes", "colour": "Navy", "text": "Every number on the clock is a five. He said he’s downstairs. He is not downstairs.", "tags": "clock late time funny", "price": "", "link": "" },
+    { "id": "memo", "cat": "karak", "name": "Cash memo", "colour": "Off-white", "text": "One karak, less sugar. Okay, normal sugar. Written by hand on the pink slip every cafeteria has.", "tags": "cafeteria receipt tea pink", "price": "", "link": "" },
+    { "id": "tag", "cat": "leaving", "name": "Where are you from?", "colour": "Teal", "text": "A baggage tag for people who need to sit down before answering that question. From home, to home.", "tags": "luggage travel expat third culture airport", "price": "", "link": "" },
+    { "id": "address", "cat": "growing-up", "name": "Call me when you reach", "colour": "Green", "text": "The only address you ever needed. Behind the old building, opposite the grocery. No map will find it.", "tags": "directions map location grocery", "price": "", "link": "" },
+    { "id": "heat", "cat": "growing-up", "name": "It’s a dry heat", "colour": "Hot red", "text": "48 degrees, drawn the way it looks at two in the afternoon. It was not a dry heat.", "tags": "summer hot 48 sun weather", "price": "", "link": "" },
+    { "id": "khalas", "cat": "sayings", "name": "Khalas means khalas", "colour": "Black", "text": "Finished. Enough. Done. Never once has it meant any of those things.", "tags": "arabic خلاص word", "price": "", "link": "" },
+    { "id": "scale", "cat": "leaving", "name": "30.4 kg", "colour": "Charcoal", "text": "You wore two jackets to the airport and you were still over. For anyone who has opened a suitcase on the check-in floor.", "tags": "suitcase baggage airport cousins gifts travel", "price": "", "link": "" },
+    { "id": "cricket", "cat": "growing-up", "name": "Car Park Cricket Club", "colour": "Green", "text": "Tape on the ball, a bin for stumps, and a pause whenever a car comes. One hand, one bounce, out.", "tags": "cricket sport friday tennis ball", "price": "", "link": "" },
+    { "id": "remote", "cat": "growing-up", "name": "Raised indoors", "colour": "Sky blue", "text": "The AC stayed at 18 and so did we. The plus button is faded because nobody ever pressed it.", "tags": "ac air conditioner remote 18", "price": "", "link": "" },
+    { "id": "roof", "cat": "growing-up", "name": "We had a roof", "colour": "Yellow", "text": "Water tanks, satellite dishes, somebody’s washing. The best place in the building, and we weren’t allowed up there.", "tags": "building rooftop satellite dish", "price": "", "link": "" },
+    { "id": "back", "cat": "karak", "name": "Gone for karak", "colour": "Grey", "text": "Painted the way shops paint it on the shutter. Back in ten minutes is a feeling, not a time.", "tags": "shop shutter tea break work", "price": "", "link": "" }
+  ]
+}
